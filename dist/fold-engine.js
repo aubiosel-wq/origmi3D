@@ -211,11 +211,13 @@ function drawPose(context, pose, options) {
       z,
     };
   });
+  const stackFacing = Math.cos(yaw) * Math.cos(pitch) >= 0 ? 1 : -1;
   const faces = pose.faces.map((face, order) => {
     const indices = faceIndices(face);
     const points = indices.map(index => screenPoints[index]);
     const depth = points.reduce((total, point) => total + point.z, 0) / points.length;
-    return { face, indices, points, depth: depth + (face.layer ?? 0) * .0005, order };
+    const layer = face.layer ?? 0;
+    return { face, indices, points, depth: pose.planarStack ? layer * stackFacing : depth + layer * .0005, order };
   }).sort((a, b) => a.depth - b.depth || a.order - b.order);
   if (shadow) drawShadow(context, faces.flatMap(face => face.points), height);
   for (const { face, indices, points } of faces) {

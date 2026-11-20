@@ -1,0 +1,12 @@
+PurelandFold (2026) by Maya Moriya, Sigal Raab, Yael Vinker, and Tali Dekel.
+Dataset: https://huggingface.co/datasets/mayaweiz/PurelandFold
+Publication: FoldingAgent: Inferring Parametric Origami Procedures from Demonstration Videos
+Paper: https://arxiv.org/abs/2609.00377
+Project: https://maya-moriya.github.io/origami-page/
+License: Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+The adapted data includes flattened geometry, crease segments, and resized still
+photographs. The website adds paper colors, view orientations, and Chinese
+explanations. Geometric coordinates are adapted for this website's interactive
+viewer. These adaptations do not imply endorsement by the dataset authors.

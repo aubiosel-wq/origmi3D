@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8f7fc">
-  <meta name="description" content="纸上乐园是给孩子的 3D 折纸课堂。旋转纸模，跟着动画折出自己的作品。">
-  <title>纸上乐园 · 3D 折纸课堂</title>
+  <meta name="description" content="纸上乐园是给孩子的折纸教程库。探索分步 3D 折纸演示、精选图文和视频教程。">
+  <title>纸上乐园 · 折纸教程库</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
@@ -31,6 +31,12 @@
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5c1.2 5 3.5 7.3 8.5 8.5-5 1.2-7.3 3.5-8.5 8.5-1.2-5-3.5-7.3-8.5-8.5 5-1.2 7.3-3.5 8.5-8.5Z"/></symbol>
     <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="m5 16 10.5-10.5 3 3L8 19H5v-3Zm9-9 3 3"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.6c-2.2-2-5.4-2.6-9-1.6v13.3c3.6-1 6.8-.4 9 1.7 2.2-2.1 5.4-2.7 9-1.7V5c-3.6-1-6.8-.4-9 1.6V20M6 8.7c1.2-.1 2.3.2 3.2.7M6 12.2c1.2-.1 2.3.2 3.2.7m5.6-3.5c.9-.5 2-.8 3.2-.7m-3.2 4.2c.9-.5 2-.8 3.2-.7"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.1 15.1 4.1 4.1"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7-5 5 5 5m7-10 5 5-5 5M13.5 5l-3 14"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 6h8v8m-8 0 8-8m0 10v2H6V6h2"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
   </svg>
 
   <header class="site-header">
@@ -40,18 +46,60 @@
         <span>纸上乐园</span>
       </a>
       <nav class="site-nav" aria-label="网站导航">
-        <a class="nav-link is-active" id="classroom-nav" href="#classroom"><svg class="icon"><use href="#i-class"/></svg>折纸课堂</a>
+        <a class="nav-link is-active" id="classroom-nav" href="#classroom"><svg class="icon"><use href="#i-book"/></svg>教程库</a>
         <a class="nav-link" id="creations-nav" href="#creations"><svg class="icon"><use href="#i-folder"/></svg>我的创作</a>
       </nav>
-      <button class="button button-primary import-trigger" type="button"><svg class="icon"><use href="#i-plus"/></svg><span>导入教程</span></button>
+      <button class="button button-secondary import-trigger" type="button"><svg class="icon"><use href="#i-upload"/></svg><span>导入教程</span></button>
     </div>
   </header>
 
   <main class="page-shell">
-    <section id="classroom-view" aria-labelledby="classroom-title">
+    <section id="library-view" aria-labelledby="library-title">
+      <header class="library-hero">
+        <div class="hero-copy">
+          <h1 id="library-title">折纸<span>教程库</span></h1>
+          <p>从一张纸开始。跟着 3D 演示一步步折，也能找到原作者的图文和视频。</p>
+          <div class="hero-stats" id="library-stats"></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-orbit"></div>
+          <div class="hero-model hero-boat"><canvas id="hero-boat"></canvas></div>
+          <div class="hero-model hero-crane"><canvas id="hero-crane"></canvas></div>
+          <div class="hero-model hero-fox"><canvas id="hero-fox"></canvas></div>
+        </div>
+      </header>
+
+      <section class="catalog" aria-label="查找折纸教程">
+        <div class="catalog-top">
+          <h2>找个作品来折</h2>
+          <label class="catalog-search" for="catalog-query"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="visually-hidden">搜索教程</span><input id="catalog-query" type="search" placeholder="搜索作品、语言或来源" maxlength="80" autocomplete="off"></label>
+        </div>
+        <div class="catalog-filters">
+          <div id="category-filter" class="category-filter" aria-label="按主题筛选"></div>
+          <label class="catalog-select" for="difficulty-filter"><span class="visually-hidden">按难度筛选</span><select id="difficulty-filter"><option value="">全部难度</option><option value="入门">入门</option><option value="进阶">进阶</option><option value="挑战">挑战</option></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></label>
+        </div>
+        <div class="catalog-toolbar">
+          <div id="format-filter" class="format-filter" aria-label="按教程形式筛选"></div>
+          <p id="catalog-count" role="status"></p>
+        </div>
+        <div id="catalog-grid" class="catalog-grid"></div>
+        <div class="catalog-empty" id="catalog-empty" hidden>
+          <svg class="icon"><use href="#i-search"/></svg>
+          <h3>没有找到匹配的教程</h3>
+          <button type="button" class="button button-secondary" id="clear-filters">清除筛选</button>
+        </div>
+        <div class="catalog-footer"><button class="button button-secondary" id="show-more" type="button" hidden>查看更多教程</button></div>
+      </section>
+      <section class="open-projects" id="open-projects" hidden aria-labelledby="open-projects-title">
+        <h2 id="open-projects-title">开源项目与数据</h2>
+        <div class="open-project-grid" id="open-project-grid"></div>
+      </section>
+    </section>
+
+    <section id="classroom-view" hidden aria-labelledby="classroom-title">
       <div class="page-intro">
+        <a class="button button-secondary back-library" href="#classroom"><svg class="icon"><use href="#i-book"/></svg>返回教程库</a>
         <h1 id="classroom-title"><span>3D</span> 折纸课堂</h1>
-        <p>转动纸模，跟着步骤，把一张纸变成你喜欢的样子。</p>
       </div>
 
       <div class="lesson-workspace">
@@ -100,14 +148,15 @@
         </aside>
       </div>
 
-      <section class="library" aria-labelledby="library-title">
-        <div class="section-heading">
-          <div>
-            <h2 id="library-title">折纸作品</h2>
-            <p>选一个你喜欢的作品，开始动手吧。</p>
-          </div>
+      <section class="lesson-reference" id="lesson-reference" hidden aria-labelledby="reference-title">
+        <div>
+          <h2 id="reference-title">教程来源</h2>
+          <div class="lesson-source-links" id="lesson-source-links"></div>
         </div>
-        <div class="tutorial-grid" id="tutorial-grid"></div>
+        <figure class="step-reference" id="step-reference" hidden>
+          <img id="step-reference-image" alt="">
+          <figcaption id="step-reference-caption"></figcaption>
+        </figure>
       </section>
     </section>
 

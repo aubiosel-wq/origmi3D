@@ -1,17 +1,19 @@
 import { OrigamiViewer, drawOrigamiPreview } from './fold-engine.js';
-import { tutorials } from './tutorials.js';
 import { convertTutorial, readTutorialSource, IMPORT_EXAMPLE } from './importer.js';
 import { extractTutorialSteps, mediaExtractionAvailable } from './media-extractor.js';
+import { libraryModels, libraryModelById, mountCatalog, sourcesFor } from './catalog.js';
 
 const get = (id) => document.getElementById(id);
 const dom = {
   classroom: get('classroom-view'), classroomNav: get('classroom-nav'),
+  library: get('library-view'), reference: get('lesson-reference'), sources: get('lesson-source-links'),
+  stepReference: get('step-reference'), stepImage: get('step-reference-image'), stepCaption: get('step-reference-caption'),
   creations: get('creations-view'), creationsNav: get('creations-nav'),
   stage: get('stage'), canvas: get('fold-canvas'), stageLabel: get('stage-label'),
   title: get('lesson-title'), difficulty: get('lesson-difficulty'), detail: get('lesson-detail'),
   previous: get('previous-step'), next: get('next-step'), play: get('play-step'), creases: get('toggle-creases'),
   steps: get('step-list'), stepCount: get('step-count'), progress: get('progress-fill'),
-  library: get('tutorial-grid'), creationGrid: get('creation-grid'), creationEmpty: get('creation-empty'),
+  creationGrid: get('creation-grid'), creationEmpty: get('creation-empty'),
   dialog: get('import-dialog'), form: get('import-form'), file: get('tutorial-file'),
   preview: get('source-preview'), importTitle: get('tutorial-title'), importText: get('tutorial-steps'),
   status: get('import-status'), error: get('import-error'), generate: get('generate-button'),
@@ -19,7 +21,7 @@ const dom = {
 };
 const STORE_KEY = 'paper-lab.creations.v1';
 const modelsById = new Map();
-const state = { tutorial: tutorials[0], step: -1, player: 0, creases: false, records: loadRecords() };
+const state = { tutorial: libraryModels[0], step: -1, player: 0, creases: false, records: loadRecords() };
 const draft = { editing: null, file: null, source: null, revision: 0, extraction: null };
 const thumbnailModels = new WeakMap();
 let toastTimer;
@@ -80,37 +82,49 @@ function showToast(message) {
 
 function syncRoute() {
   const showCreations = location.hash === '#creations';
-  dom.classroom.hidden = showCreations;
+  const routeId = /^#lesson\/([a-z0-9-]+)$/i.exec(location.hash)?.[1];
+  const saved = routeId && state.records.find((record) => record.id === routeId);
+  const model = libraryModelById.get(routeId) ?? (saved && getCreation(saved));
+  dom.classroom.hidden = !model;
+  dom.library.hidden = showCreations || Boolean(model);
   dom.creations.hidden = !showCreations;
   dom.classroomNav.classList.toggle('is-active', !showCreations);
   dom.creationsNav.classList.toggle('is-active', showCreations);
   dom.classroomNav.setAttribute('aria-current', showCreations ? 'false' : 'page');
   dom.creationsNav.setAttribute('aria-current', showCreations ? 'page' : 'false');
-  if (showCreations) {
+  if (model) {
+    if (state.tutorial.id !== model.id) openTutorial(model);
+    requestAnimationFrame(() => viewer.resize());
+  } else if (showCreations) {
     stopPlayback();
     renderCreations();
   } else {
-    requestAnimationFrame(() => { viewer.resize(); drawThumbnails(dom.library); });
+    stopPlayback();
+    catalog.show();
   }
 }
 
-function selectTutorial(tutorial, startAtFirst = false) {
+function openTutorial(tutorial, startAtFirst = false) {
   stopPlayback();
   state.tutorial = tutorial;
   state.step = startAtFirst ? 0 : -1;
   viewer.setModel(tutorial, startAtFirst ? 0 : tutorial.steps.length - 1);
   renderLesson();
-  if (location.hash !== '#classroom') location.hash = 'classroom';
-  else syncRoute();
-  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function selectTutorial(tutorial, startAtFirst = false) {
+  openTutorial(tutorial, startAtFirst);
+  const route = '#lesson/' + encodeURIComponent(tutorial.id);
+  if (location.hash !== route) location.hash = route;
+  syncRoute();
 }
 
 function renderLesson() {
   const tutorial = state.tutorial;
   dom.title.textContent = tutorial.title;
-  dom.detail.textContent = tutorial.duration ? `${tutorial.material} · 约 ${tutorial.duration}` : '由导入的步骤生成';
+  dom.detail.textContent = [tutorial.material, tutorial.duration && `约 ${tutorial.duration}`].filter(Boolean).join(' · ') || '由导入的步骤生成';
   dom.difficulty.textContent = tutorial.difficulty;
-  dom.difficulty.dataset.level = tutorial.difficulty === '入门' ? 'beginner' : tutorial.difficulty === '进阶' ? 'advanced' : 'custom';
+  dom.difficulty.dataset.level = tutorial.difficulty === '入门' ? 'beginner' : ['进阶', '挑战'].includes(tutorial.difficulty) ? 'advanced' : 'custom';
   dom.stepCount.textContent = `共 ${tutorial.steps.length} 步`;
   const list = document.createDocumentFragment();
   tutorial.steps.forEach((step, index) => {
@@ -130,10 +144,42 @@ function renderLesson() {
   });
   dom.steps.replaceChildren(list);
   dom.steps.scrollTop = 0;
-  for (const card of dom.library.querySelectorAll('.tutorial-card')) {
-    card.setAttribute('aria-pressed', String(card.dataset.id === tutorial.id));
-  }
+  renderSources(tutorial);
   syncStepControls();
+}
+
+function renderSources(tutorial) {
+  const sources = sourcesFor(tutorial);
+  const items = sources.map((source) => {
+    const item = element('div', 'lesson-source');
+    const link = element('a', 'lesson-source-anchor');
+    link.href = source.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.append(icon(source.format === '视频' ? 'video' : tutorial.openData && source.license ? 'code' : 'book'), element('span', '', source.name ?? source.source), icon('link'));
+    item.append(link);
+    const sourceDetails = [source.format, source.language, source.license].filter(Boolean);
+    if (sourceDetails.length) item.append(element('span', 'lesson-source-meta', sourceDetails.join(' · ')));
+    if (typeof source.attribution === 'string') item.append(element('p', 'lesson-source-credit', source.attribution));
+    if (source.notes) item.append(element('p', 'lesson-source-credit', source.notes));
+    if (source.creditUrl) {
+      const credit = element('a', 'lesson-source-credit-link', '作者与项目说明');
+      credit.href = source.creditUrl;
+      credit.target = '_blank';
+      credit.rel = 'noopener noreferrer';
+      item.append(credit);
+    }
+    if (source.licenseUrl) {
+      const license = element('a', 'lesson-source-credit-link', '授权条款');
+      license.href = source.licenseUrl;
+      license.target = '_blank';
+      license.rel = 'noopener noreferrer';
+      item.append(license);
+    }
+    return item;
+  });
+  dom.sources.replaceChildren(...items);
+  dom.reference.hidden = !items.length;
 }
 
 function syncStepControls(scroll = false) {
@@ -159,6 +205,14 @@ function syncStepControls(scroll = false) {
     }
   });
   dom.canvas.setAttribute('aria-label', tutorial.title + ' · ' + dom.stageLabel.textContent + '。方向键旋转，正号和负号缩放。');
+  const referenceStep = tutorial.steps[step < 0 ? tutorial.steps.length - 1 : step];
+  const photo = referenceStep?.image;
+  dom.stepReference.hidden = !photo;
+  if (photo) {
+    dom.stepImage.src = photo;
+    dom.stepImage.alt = referenceStep.imageAlt ?? tutorial.title + ' · ' + (step < 0 ? '完成效果' : `第 ${step + 1} 步`);
+    dom.stepCaption.textContent = step < 0 ? '原始成品照片' : `原始步骤照片 · 第 ${step + 1} 步`;
+  }
 }
 
 function goToStep(index, animate = true, duration = 780) {
@@ -199,7 +253,7 @@ function play() {
   state.player = setTimeout(advance, 1100);
 }
 
-function tutorialCard(tutorial, onSelect, withState = false) {
+function tutorialCard(tutorial, onSelect) {
   const card = button('', '', 'tutorial-card');
   card.dataset.id = tutorial.id;
   card.title = tutorial.description;
@@ -221,7 +275,6 @@ function tutorialCard(tutorial, onSelect, withState = false) {
   if (tutorial.duration) meta.append(element('span', 'meta-separator', '·'), element('span', '', tutorial.duration));
   copy.append(meta);
   card.append(art, copy);
-  if (withState) card.setAttribute('aria-pressed', String(tutorial.id === state.tutorial.id));
   card.addEventListener('click', onSelect);
   return card;
 }
@@ -265,7 +318,7 @@ function renderCreations() {
       modelsById.delete(record.id);
       const saved = saveRecords();
       if (state.tutorial.id === record.id) {
-        state.tutorial = tutorials[0];
+        state.tutorial = libraryModels[0];
         state.step = -1;
         viewer.setModel(state.tutorial, state.tutorial.steps.length - 1);
         renderLesson();
@@ -478,12 +531,15 @@ async function toggleFullscreen() {
   syncFullscreen();
 }
 
-dom.library.replaceChildren(...tutorials.map((tutorial) => tutorialCard(tutorial, () => selectTutorial(tutorial), true)));
+const catalog = mountCatalog({ element, icon, button });
 renderLesson();
 syncRoute();
 
-window.addEventListener('hashchange', syncRoute);
-window.addEventListener('resize', () => drawThumbnails(dom.classroom.hidden ? dom.creationGrid : dom.library));
+window.addEventListener('hashchange', () => {
+  syncRoute();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+});
+window.addEventListener('resize', () => { if (!dom.creations.hidden) drawThumbnails(dom.creationGrid); });
 document.addEventListener('fullscreenchange', syncFullscreen);
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && dom.stage.classList.contains('is-expanded')) {
