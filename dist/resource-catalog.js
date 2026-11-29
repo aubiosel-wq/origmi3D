@@ -66,7 +66,7 @@ export const resources = [
     source: 'Origami.me', url: 'https://origami.me/butterfly/',
   },
   {
-    id: 'watch-koi-banner', title: '儿童节鲤鱼旗', category: '节日', difficulty: '入门', format: '视频', language: '英文',
+    id: 'watch-koi-banner', lessonId: 'koi-banner', title: '儿童节鲤鱼旗', category: '节日', difficulty: '入门', format: '视频', language: '英文',
     description: '折一条彩色鲤鱼，为日本儿童节做纸装饰。',
     source: 'The Japan Society', url: 'https://www.youtube.com/watch?v=xuJMNuzN7d8',
   },
@@ -81,7 +81,7 @@ export const resources = [
     source: 'The Japan Society', url: 'https://www.youtube.com/watch?v=Z1jhIf8Kop4',
   },
   {
-    id: 'read-jumping-frog', title: '会跳的青蛙', category: '玩具', difficulty: '进阶', format: '图文', language: '英文',
+    id: 'read-jumping-frog', lessonId: 'jumping-frog', title: '会跳的青蛙', category: '玩具', difficulty: '进阶', format: '图文', language: '英文',
     description: '做出能按压弹起的纸青蛙，完成后比比谁的青蛙跳得远。',
     source: '英国自然历史博物馆', url: 'https://www.nhm.ac.uk/discover/how-to-make-an-origami-frog.html',
   },
@@ -91,7 +91,7 @@ export const resources = [
     source: 'The Japan Society', url: 'https://www.japansociety.org.uk/usercontent/c0a66765553bcebd119b1ae068a14402/Origami-Rabbit-Instructions.pdf',
   },
   {
-    id: 'read-gift-box', title: '礼物小盒', category: '生活', difficulty: '进阶', format: '图文', language: '英文',
+    id: 'read-gift-box', lessonId: 'folded-gift-box', title: '礼物小盒', category: '生活', difficulty: '进阶', format: '图文', language: '英文',
     description: '先压出定位折痕，再撑起盒壁。多折一个，还可以配成盖子。',
     source: 'The Japan Society', url: 'https://www.japansociety.org.uk/usercontent/33293f8e9afd734e54f80be06a086b41/OrigamiGiftBox.pdf',
   },
@@ -132,10 +132,11 @@ export const resources = [
     license: 'CC BY-SA 3.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
   },
   {
-    id: 'read-cc-sailboat', title: '三折小帆船', category: '交通', difficulty: '入门', format: '图文', language: '英文',
+    id: 'read-cc-sailboat', lessonId: 'three-fold-sailboat', title: '三折小帆船', category: '交通', difficulty: '入门', format: '图文', language: '英文',
     description: '三次折叠就能从方纸里变出高帆和船身，适合第一次折纸。',
     source: 'Tavin’s Origami', url: 'https://tavinsorigami.com/?mdocs-file=880',
     license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+    attribution: '传统折法，参考折图由 Tavin 绘制。',
   },
   {
     id: 'read-cc-flapping-bird', title: '会扇翅膀的鸟', category: '玩具', difficulty: '进阶', format: '图文', language: '英文',
@@ -150,17 +151,17 @@ export const resources = [
     license: 'CC BY 3.0', licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
   },
   {
-    id: 'watch-small-boat-zh', title: '亲子小船', category: '交通', difficulty: '入门', format: '视频', language: '中文',
+    id: 'watch-small-boat-zh', relatedLesson: 'boat', title: '亲子小船', category: '交通', difficulty: '入门', format: '视频', language: '中文',
     description: '从长方形纸开始，用手部近景演示折出一只无棚小船。',
     source: 'xq00011 · 哔哩哔哩', url: 'https://www.bilibili.com/video/BV1ry4Wz9EkQ/',
   },
   {
-    id: 'watch-fortune-teller-zh', title: '折纸游戏东南西北', category: '玩具', difficulty: '入门', format: '视频', language: '中文',
+    id: 'watch-fortune-teller-zh', relatedLesson: 'fortune-teller', title: '折纸游戏东南西北', category: '玩具', difficulty: '入门', format: '视频', language: '中文',
     description: '跟着中文讲解完成纸玩具，再给每个小格写上自己的玩法。',
     source: '手工制作 · YouTube', url: 'https://www.youtube.com/watch?v=imdmo6_Zfr8',
   },
   {
-    id: 'watch-stealth-glider', title: '宽翼滑翔机', category: '交通', difficulty: '进阶', format: '视频', language: '英文',
+    id: 'watch-stealth-glider', lessonId: 'stealth-glider', title: '宽翼滑翔机', category: '交通', difficulty: '进阶', format: '视频', language: '英文',
     description: '把交叉折痕收成机头，再调整宽翼和翼尖的角度。',
     source: 'Fold’N Fly', url: 'https://www.foldnfly.com/43v.html',
   },
