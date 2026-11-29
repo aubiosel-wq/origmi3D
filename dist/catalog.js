@@ -4,11 +4,20 @@ import { libraryLessons } from './library-lessons.js';
 import { beginnerObjects } from './beginner-objects.js';
 import { beginnerNature } from './beginner-nature.js';
 import { beginnerPlay } from './beginner-play.js';
+import { koiBanner } from './beginner-koi.js';
+import { simpleSailboat } from './beginner-sailboat.js';
+import { jumpingFrog } from './intermediate-frog.js';
+import { giftBox } from './intermediate-box.js';
+import { stealthGlider } from './intermediate-glider.js';
 import { openModels } from './open-models.js';
 import { resources } from './resource-catalog.js';
 
-const beginnerLessons = [...beginnerObjects, ...beginnerNature, ...beginnerPlay];
-const featuredOrder = ['crane', 'paper-airplane', ...beginnerLessons.map(({ id }) => id), 'fox', 'tulip', 'boat', 'heart', 'puppy', 'paper-cup'];
+const beginnerLessons = [simpleSailboat, koiBanner, ...beginnerObjects, ...beginnerNature, ...beginnerPlay];
+const intermediateLessons = [jumpingFrog, giftBox, stealthGlider];
+const featuredOrder = [
+  'crane', 'paper-airplane', simpleSailboat.id, koiBanner.id, ...intermediateLessons.map(({ id }) => id),
+  ...beginnerLessons.slice(2).map(({ id }) => id), 'fox', 'tulip', 'boat', 'heart', 'puppy', 'paper-cup',
+];
 const baseCategories = { crane: '动物', boat: '交通', fox: '动物' };
 const formats = ['所有形式', '3D 演示', '图文', '视频', ...(resources.some((resource) => resource.format === '折痕图') ? ['折痕图'] : []), '开源数据'];
 const formatIcons = { '3D 演示': 'class', 图文: 'book', 视频: 'video', 折痕图: 'fold', 开源数据: 'code' };
@@ -24,6 +33,7 @@ export const libraryModels = [
   ...tutorials.map((model) => ({ ...model, category: baseCategories[model.id] })),
   ...libraryLessons,
   ...beginnerLessons,
+  ...intermediateLessons,
   ...openModels.map((model) => ({ ...model, openData: true })),
 ];
 export const libraryModelById = new Map(libraryModels.map((model) => [model.id, model]));
@@ -37,6 +47,9 @@ export function sourcesFor(model) {
       format: resource.format,
       language: resource.language,
       license: resource.license,
+      licenseUrl: resource.licenseUrl,
+      attribution: resource.attribution,
+      notes: resource.relatedLesson ? '同主题参考视频。' : undefined,
     }));
   return [...new Map([...listed, ...originals].map((source) => [source.url, source])).values()];
 }
