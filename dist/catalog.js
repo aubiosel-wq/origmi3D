@@ -1,10 +1,14 @@
 import { drawOrigamiPreview } from './fold-engine.js';
 import { tutorials } from './tutorials.js';
 import { libraryLessons } from './library-lessons.js';
+import { beginnerObjects } from './beginner-objects.js';
+import { beginnerNature } from './beginner-nature.js';
+import { beginnerPlay } from './beginner-play.js';
 import { openModels } from './open-models.js';
 import { resources } from './resource-catalog.js';
 
-const featuredOrder = ['crane', 'paper-airplane', 'fox', 'tulip', 'boat', 'heart', 'puppy', 'paper-cup'];
+const beginnerLessons = [...beginnerObjects, ...beginnerNature, ...beginnerPlay];
+const featuredOrder = ['crane', 'paper-airplane', ...beginnerLessons.map(({ id }) => id), 'fox', 'tulip', 'boat', 'heart', 'puppy', 'paper-cup'];
 const baseCategories = { crane: '动物', boat: '交通', fox: '动物' };
 const formats = ['所有形式', '3D 演示', '图文', '视频', ...(resources.some((resource) => resource.format === '折痕图') ? ['折痕图'] : []), '开源数据'];
 const formatIcons = { '3D 演示': 'class', 图文: 'book', 视频: 'video', 折痕图: 'fold', 开源数据: 'code' };
@@ -19,6 +23,7 @@ const openProjects = [
 export const libraryModels = [
   ...tutorials.map((model) => ({ ...model, category: baseCategories[model.id] })),
   ...libraryLessons,
+  ...beginnerLessons,
   ...openModels.map((model) => ({ ...model, openData: true })),
 ];
 export const libraryModelById = new Map(libraryModels.map((model) => [model.id, model]));

@@ -11,7 +11,7 @@ const dom = {
   creations: get('creations-view'), creationsNav: get('creations-nav'),
   stage: get('stage'), canvas: get('fold-canvas'), stageLabel: get('stage-label'),
   title: get('lesson-title'), difficulty: get('lesson-difficulty'), detail: get('lesson-detail'),
-  previous: get('previous-step'), next: get('next-step'), play: get('play-step'), creases: get('toggle-creases'),
+  previous: get('previous-step'), next: get('next-step'), play: get('play-step'), replay: get('replay-step'), creases: get('toggle-creases'),
   steps: get('step-list'), stepCount: get('step-count'), progress: get('progress-fill'),
   creationGrid: get('creation-grid'), creationEmpty: get('creation-empty'),
   dialog: get('import-dialog'), form: get('import-form'), file: get('tutorial-file'),
@@ -138,7 +138,7 @@ function renderLesson() {
     control.append(number, copy);
     copy.append(title, description);
     control.setAttribute('aria-controls', description.id);
-    control.addEventListener('click', () => { stopPlayback(); goToStep(index); });
+    control.addEventListener('click', () => { stopPlayback(); goToStep(index, { replay: true }); });
     item.append(control);
     list.append(item);
   });
@@ -188,6 +188,7 @@ function syncStepControls(scroll = false) {
   dom.progress.style.width = `${(step + 1) / tutorial.steps.length * 100}%`;
   dom.previous.disabled = step <= 0;
   dom.next.disabled = step === tutorial.steps.length - 1;
+  dom.replay.disabled = step <= 0;
   [...dom.steps.children].forEach((item, index) => {
     const control = item.firstElementChild;
     const visible = index === step || (step < 0 && index === 0);
@@ -215,11 +216,14 @@ function syncStepControls(scroll = false) {
   }
 }
 
-function goToStep(index, animate = true, duration = 780) {
+function goToStep(index, { animate = true, replay = false } = {}) {
   const clamped = Math.max(0, Math.min(index, state.tutorial.steps.length - 1));
   const adjacent = Math.abs(state.step - clamped) === 1 && state.step >= 0;
+  const showFromPrevious = replay && clamped > 0;
+  if (showFromPrevious) viewer.setStage(clamped - 1, { animate: false });
   state.step = clamped;
-  viewer.setStage(clamped, { animate: animate && adjacent, duration });
+  const duration = state.tutorial.steps[clamped].animationDuration ?? 1150;
+  viewer.setStage(clamped, { animate: animate && (adjacent || showFromPrevious), duration });
   syncStepControls(true);
 }
 
@@ -239,15 +243,17 @@ function play() {
     stopPlayback();
     return;
   }
-  if (state.step < 0 || state.step === state.tutorial.steps.length - 1) goToStep(0, false);
+  if (state.step < 0 || state.step === state.tutorial.steps.length - 1) goToStep(0, { animate: false });
   const advance = () => {
     const step = state.step + 1;
     if (step >= state.tutorial.steps.length) {
       stopPlayback();
       return;
     }
-    goToStep(step, true, 900);
-    state.player = setTimeout(advance, 1950);
+    goToStep(step);
+    const { description, animationDuration = 1150 } = state.tutorial.steps[step];
+    const hold = Math.max(animationDuration + 1700, Math.min(6200, Math.max(3000, description.length * 85)));
+    state.player = setTimeout(advance, hold);
   };
   showPlayback(true);
   state.player = setTimeout(advance, 1100);
@@ -553,7 +559,8 @@ get('zoom-out').addEventListener('click', () => viewer.zoomBy(1 / 1.17));
 get('reset-view').addEventListener('click', () => viewer.resetView());
 dom.expand.addEventListener('click', toggleFullscreen);
 dom.previous.addEventListener('click', () => { stopPlayback(); goToStep(state.step - 1); });
-dom.next.addEventListener('click', () => { stopPlayback(); goToStep(state.step + 1); });
+dom.next.addEventListener('click', () => { stopPlayback(); goToStep(state.step + 1, { replay: true }); });
+dom.replay.addEventListener('click', () => { stopPlayback(); goToStep(state.step, { replay: true }); });
 dom.play.addEventListener('click', play);
 dom.creases.addEventListener('click', () => {
   state.creases = !state.creases;

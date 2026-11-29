@@ -71,12 +71,12 @@ export const resources = [
     source: 'The Japan Society', url: 'https://www.youtube.com/watch?v=xuJMNuzN7d8',
   },
   {
-    id: 'watch-paper-fan', title: '盂兰盆节纸扇', category: '节日', difficulty: '入门', format: '视频', language: '英文',
+    id: 'watch-paper-fan', lessonId: 'festival-paper-fan', title: '盂兰盆节纸扇', category: '节日', difficulty: '入门', format: '视频', language: '英文',
     description: '跟着镜头反复折出整齐的扇褶，做一把节日纸扇。',
     source: 'The Japan Society', url: 'https://www.youtube.com/watch?v=bD-yxxoByeE',
   },
   {
-    id: 'watch-hidden-message', title: '藏话的信封', category: '生活', difficulty: '入门', format: '视频', language: '英文',
+    id: 'watch-hidden-message', lessonId: 'hidden-message-envelope', title: '藏话的信封', category: '生活', difficulty: '入门', format: '视频', language: '英文',
     description: '把小纸条折进信封，留一条可以拆开读的秘密留言。',
     source: 'The Japan Society', url: 'https://www.youtube.com/watch?v=Z1jhIf8Kop4',
   },
@@ -86,7 +86,7 @@ export const resources = [
     source: '英国自然历史博物馆', url: 'https://www.nhm.ac.uk/discover/how-to-make-an-origami-frog.html',
   },
   {
-    id: 'read-origami-rabbit', title: '赏月小兔', category: '动物', difficulty: '入门', format: '图文', language: '英文',
+    id: 'read-origami-rabbit', lessonId: 'moon-rabbit', title: '赏月小兔', category: '动物', difficulty: '入门', format: '图文', language: '英文',
     description: '把耳朵和脸折出来，给秋天的赏月活动加一只小兔子。',
     source: 'The Japan Society', url: 'https://www.japansociety.org.uk/usercontent/c0a66765553bcebd119b1ae068a14402/Origami-Rabbit-Instructions.pdf',
   },
@@ -101,7 +101,7 @@ export const resources = [
     source: 'Origami Spirit', url: 'https://www.origamispirit.com/2012/11/how-to-fold-an-origami-lotus-flower/',
   },
   {
-    id: 'watch-lucky-star', title: '幸运星', category: '节日', difficulty: '入门', format: '视频', language: '英文',
+    id: 'watch-lucky-star', lessonId: 'lucky-star', title: '幸运星', category: '节日', difficulty: '入门', format: '视频', language: '英文',
     description: '用一条长纸带折绕出五角形，轻捏边缘让它鼓起来。',
     source: 'Origami Spirit', url: 'https://www.origamispirit.com/2014/11/lucky-star-and-lucky-cat/',
   },
@@ -111,7 +111,7 @@ export const resources = [
     source: 'Origami Spirit', url: 'https://www.origamispirit.com/2015/07/easy-origami-flower/',
   },
   {
-    id: 'read-paper-piano', title: '桌上小钢琴', category: '生活', difficulty: '入门', format: '图文', language: '英文',
+    id: 'read-paper-piano', lessonId: 'paper-piano', title: '桌上小钢琴', category: '生活', difficulty: '入门', format: '图文', language: '英文',
     description: '用一张彩纸折出直立琴身，再在琴键上画线。',
     source: 'Kids Web Japan', url: 'https://web-japan.org/kidsweb/virtual/origami/exploring02c.html',
   },
@@ -170,7 +170,7 @@ export const resources = [
     source: 'Just Fold Paper', url: 'https://justfoldpaper.com/zh/nakamura-lock',
   },
   {
-    id: 'read-paper-leaf', title: '褶纹树叶', category: '植物', difficulty: '入门', format: '图文', language: '英文',
+    id: 'read-paper-leaf', lessonId: 'pleated-leaf', title: '褶纹树叶', category: '植物', difficulty: '入门', format: '图文', language: '英文',
     description: '用来回折叠留下规律的叶脉，再展开两侧做成叶片。',
     source: 'Origami.me', url: 'https://origami.me/leaf/',
   },

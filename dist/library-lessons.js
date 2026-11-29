@@ -8,6 +8,8 @@ const diamond = [left, bottom, right, top];
 const square = [[-1.1, -1.1, 0], [1.1, -1.1, 0], [1.1, 1.1, 0], [-1.1, 1.1, 0]];
 const EPSILON = .000001;
 
+export { crease, diamond, foldLine, lesson, panel, pointTo, square, tagged, turn };
+
 function panel(vertices, properties = {}) {
   return { vertices, ...properties };
 }
@@ -158,7 +160,7 @@ function lesson(meta, sheet, stages) {
       return viewPose(movementsAt[index](elapsed - index), backside);
     };
     poses.push(viewPose(current, backside, transition));
-    steps.push({ title, description });
+    steps.push({ title, description, animationDuration: Math.max(1150, movements.length * 900) });
   }
   return {
     material: squarePaper, difficulty: '入门', view: { yaw: -.10, pitch: .16, zoom: 1.08 },
