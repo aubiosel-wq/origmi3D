@@ -121,10 +121,11 @@ function tagged(...tags) {
   return (paper) => tags.includes(paper.tag);
 }
 
-function viewPose(panels, backside, transition) {
+function viewPose(panels, backside, transition, stackLayers) {
   const vertices = [];
-  const faces = panels.map(({ vertices: points, color, tone, backColor }) => ({
-    vertices: points.map((point) => vertices.push(point) - 1), color, tone, backColor: backColor ?? backside,
+  const faces = panels.map(({ vertices: points, color, tone, backColor }, layer) => ({
+    vertices: points.map((point) => vertices.push(point) - 1), color, tone,
+    backColor: backColor ?? backside, layer: stackLayers ? layer : undefined,
   }));
   const edgeKey = (point) => point.map((value) => Math.round(value * 10000)).join(',');
   const edges = new Map();
@@ -137,7 +138,8 @@ function viewPose(panels, backside, transition) {
       edges.set(key, (edges.get(key) ?? 0) + 1);
     });
   }
-  return { vertices, faces, creases, transition };
+  const planarStack = stackLayers && vertices.every((point) => Math.abs(point[2]) < .005);
+  return { vertices, faces, creases, transition, planarStack };
 }
 
 function lesson(meta, sheet, stages) {
@@ -147,7 +149,7 @@ function lesson(meta, sheet, stages) {
     title: '准备纸张',
     description: meta.setup ?? '准备一张正方形彩纸，转成菱形，让一个尖角朝向自己。',
   }];
-  const poses = [viewPose(current, backside)];
+  const poses = [viewPose(current, backside, undefined, meta.stackLayers)];
   for (const [title, description, ...movements] of stages) {
     const movementsAt = movements.map((move) => {
       const position = move(current);
@@ -157,9 +159,9 @@ function lesson(meta, sheet, stages) {
     const transition = (t) => {
       const elapsed = t * movementsAt.length;
       const index = Math.min(movementsAt.length - 1, Math.floor(elapsed));
-      return viewPose(movementsAt[index](elapsed - index), backside);
+      return viewPose(movementsAt[index](elapsed - index), backside, undefined, meta.stackLayers);
     };
-    poses.push(viewPose(current, backside, transition));
+    poses.push(viewPose(current, backside, transition, meta.stackLayers));
     steps.push({ title, description, animationDuration: Math.max(1150, movements.length * 900) });
   }
   return {
