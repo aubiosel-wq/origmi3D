@@ -9,11 +9,14 @@ import { simpleSailboat } from './beginner-sailboat.js';
 import { jumpingFrog } from './intermediate-frog.js';
 import { giftBox } from './intermediate-box.js';
 import { stealthGlider } from './intermediate-glider.js';
+import { pandaFace } from './intermediate-panda.js';
+import { sixPetalFlower } from './intermediate-flower.js';
+import { flowerStem } from './intermediate-stem.js';
 import { openModels } from './open-models.js';
 import { resources } from './resource-catalog.js';
 
 const beginnerLessons = [simpleSailboat, koiBanner, ...beginnerObjects, ...beginnerNature, ...beginnerPlay];
-const intermediateLessons = [jumpingFrog, giftBox, stealthGlider];
+const intermediateLessons = [pandaFace, sixPetalFlower, flowerStem, jumpingFrog, giftBox, stealthGlider];
 const featuredOrder = [
   'crane', 'paper-airplane', simpleSailboat.id, koiBanner.id, ...intermediateLessons.map(({ id }) => id),
   ...beginnerLessons.slice(2).map(({ id }) => id), 'fox', 'tulip', 'boat', 'heart', 'puppy', 'paper-cup',
