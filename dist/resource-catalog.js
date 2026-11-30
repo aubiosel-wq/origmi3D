@@ -106,7 +106,7 @@ export const resources = [
     source: 'Origami Spirit', url: 'https://www.origamispirit.com/2014/11/lucky-star-and-lucky-cat/',
   },
   {
-    id: 'watch-six-petal-flower', title: '六瓣纸花', category: '植物', difficulty: '进阶', format: '视频', language: '英文',
+    id: 'watch-six-petal-flower', lessonId: 'six-petal-flower', title: '六瓣纸花', category: '植物', difficulty: '进阶', format: '视频', language: '英文',
     description: '折好三片长方形纸，用扭扭棒把它们扎成六瓣纸花。',
     source: 'Origami Spirit', url: 'https://www.origamispirit.com/2015/07/easy-origami-flower/',
   },
@@ -181,7 +181,7 @@ export const resources = [
     source: 'Origami.me', url: 'https://origami.me/tulip/',
   },
   {
-    id: 'read-flower-stem', title: '花茎和尖叶片', category: '植物', difficulty: '进阶', format: '图文', language: '中文',
+    id: 'read-flower-stem', lessonId: 'flower-stem', title: '花茎和尖叶片', category: '植物', difficulty: '进阶', format: '图文', language: '中文',
     description: '另取一张方纸折出绿叶和茎，摆在折好的花头旁。',
     source: 'Just Fold Paper', url: 'https://justfoldpaper.com/zh/origami-flower-stem',
   },
@@ -196,7 +196,7 @@ export const resources = [
     source: 'Origami.me', url: 'https://origami.me/5-petal-lily/',
   },
   {
-    id: 'read-panda-face', title: '黑白熊猫脸', category: '动物', difficulty: '进阶', format: '图文', language: '中文',
+    id: 'read-panda-face', lessonId: 'panda-face', title: '黑白熊猫脸', category: '动物', difficulty: '进阶', format: '图文', language: '中文',
     description: '用黑白双色纸做出耳朵和鼻头，再添上两个黑眼圈。',
     source: 'Just Fold Paper', url: 'https://justfoldpaper.com/zh/origami-panda-face',
   },
